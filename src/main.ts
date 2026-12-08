@@ -7,18 +7,7 @@ const taskDescription = "Practice TypeScript fundamentals";
 
 const priority: number = 3;
 const estimatedMinutes = 60;
-let spentMinutes = Add task warning messages and dev tooling
-
-- Add conditional warnings in main.ts for high priority, exceeded
-  estimated time, no time remaining, and task completion
-- Combine mutually exclusive time checks into if/else if while keeping
-  independent conditions (priority, completion) as separate ifs so
-  multiple relevant messages can display together
-- Add commented reference block with test scenario values (priority,
-  time, completion combinations) above the switch statement
-- Add "dev" script using concurrently to run tsc --watch and node
-  --watch together
-- Add concurrently and @types/node as devDependencies;
+let spentMinutes = 75;
 let isCompleted = false;
 
 
