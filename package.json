@@ -6,13 +6,16 @@
   "scripts": {
     "build": "tsc",
     "start": "node dist/main.js",
-    "watch": "tsc --watch"
+    "watch": "tsc --watch",
+    "dev": "concurrently -n \"BUILD,RUN\" -c \"yellow,green\" \"tsc --watch\" \"node --watch dist/main.js\""
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
   "devDependencies": {
+    "@types/node": "^26.6.11",
+    "concurrently": "^10.1.0",
     "typescript": "^7.0.2"
   }
 }
