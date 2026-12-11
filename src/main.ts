@@ -1,8 +1,8 @@
 // Clear the consoleconsole.log("\x1Bc");
 
 const appName = "Task Tracker";
-const appVersion= "1.0.0";
-const taskTitle= "Learn TypeScript";
+const appVersion = "1.0.0";
+const taskTitle = "Learn TypeScript";
 const taskDescription = "Practice TypeScript fundamentals";
 
 /* MONDAY 7 & TUESDAY 8 */
@@ -241,7 +241,7 @@ console.log("================================");
  */
 
 //8. Create a copy of the tasklist
- /* const tasks: string[] = [ // If we want to test the for loop.
+/* const tasks: string[] = [ // If we want to test the for loop.
     "Learn TypeScript",
     "Learn Git"
     
@@ -348,13 +348,12 @@ console.log();
 // ========================================
 
 const tasks: string[] = [
-    "Learn TypeScript",
-    "Practice CSS",
-    "Learn Git",
-    "Update portfolio",
-    "Read documentation"
+  "Learn TypeScript",
+  "Practice CSS",
+  "Learn Git",
+  "Update portfolio",
+  "Read documentation",
 ];
-
 
 // ========================================
 // Functions
@@ -362,37 +361,36 @@ const tasks: string[] = [
 
 // 1. - 2.  Improve task
 function addTask(title: string): void {
-    const trimmedTitle = title.trim();
+  const trimmedTitle = title.trim();
 
-    if (trimmedTitle === "") {
-        console.log("Task cannot be empty.");
-        return;
-    }
+  if (trimmedTitle === "") {
+    console.log("Task cannot be empty.");
+    return;
+  }
 
-    if (tasks.includes(trimmedTitle)) {
-        console.log(`Task already exists: ${trimmedTitle}`);
-        return;
-    }
+  if (tasks.includes(trimmedTitle)) {
+    console.log(`Task already exists: ${trimmedTitle}`);
+    return;
+  }
 
-    tasks.push(trimmedTitle);
-    console.log(`Task added: ${trimmedTitle}`);
+  tasks.push(trimmedTitle);
+  console.log(`Task added: ${trimmedTitle}`);
 }
 
-// Remove task 
+// Remove task
 function removeTask(title: string): void {
-   
-    const index = tasks.indexOf(title);
-    if (index === -1) {
-        console.log(`Task not found: ${title}`);
-        return;        
-    }
-    tasks.splice(index, 1);
-    console.log(`Task removed: ${title}`);
+  const index = tasks.indexOf(title);
+  if (index === -1) {
+    console.log(`Task not found: ${title}`);
+    return;
+  }
+  tasks.splice(index, 1);
+  console.log(`Task removed: ${title}`);
 }
 
 // Task exists
 function taskExists(title: string): boolean {
-    return tasks.includes(title);
+  return tasks.includes(title);
 }
 
 // Display tasks
@@ -410,43 +408,42 @@ function taskExists(title: string): boolean {
 
 // 3. Create getTaskCount() and Improved to accept a task list parameter
 function getTaskCount(taskList: string[] = tasks): number {
-    return taskList.length;
+  return taskList.length;
 }
 
 // 4. Create searchTasks()
 function searchTasks(searchTerm: string): string[] {
-    return tasks.filter(task => task.toLowerCase().includes(searchTerm.toLowerCase()));
+  return tasks.filter((task) =>
+    task.toLowerCase().includes(searchTerm.toLowerCase()),
+  );
 }
 
 // Create getSortedTasks() with sort()
 function getSortedTasksSort(): string[] {
-    return [...tasks].sort();
+  return [...tasks].sort();
 }
 
 //Create getSortedTasks()  with toSorted()
 function getSortedTasks(): string[] {
-    return tasks.toSorted();
+  return tasks.toSorted();
 }
-
-
 
 // 6. Improved displayTasks()
 function displayTasks(taskList: string[] = tasks): void {
-    console.log(`
+  console.log(`
     ===============================
       TASK TRACKER
     ===============================
     `);
-    if (taskList.length === 0) {
-        console.log("    There are no tasks in the list");
-    
-    }
-        
-    taskList.forEach((task, index) => {  
-        console.log(`    ${index + 1}. ${task}`);
-    });
+  if (taskList.length === 0) {
+    console.log("    There are no tasks in the list");
+  }
 
- console.log(`
+  taskList.forEach((task, index) => {
+    console.log(`    ${index + 1}. ${task}`);
+  });
+
+  console.log(`
     ------------------------------
      Total tasks: ${taskList.length}
     ================================
@@ -455,13 +452,13 @@ function displayTasks(taskList: string[] = tasks): void {
 
 // 7. Create getBackup()
 function getBackup(): string[] {
-    return [...tasks];
+  return [...tasks];
 }
 
 // 8. clearTasks()
 function clearTasks(): void {
-    tasks.splice(0, tasks.length);
-    console.log("All tasks removed!");
+  tasks.splice(0, tasks.length);
+  console.log("All tasks removed!");
 }
 
 // ========================================
@@ -471,16 +468,15 @@ function clearTasks(): void {
 // Add tasks
 console.log("--- Add tasks --");
 addTask("Learn React");
-addTask("Learn React"); 
+addTask("Learn React");
 addTask("");
 addTask("   ");
 addTask("  Learn Python  ");
 console.log();
 
-
 // Remove tasks
 console.log("--- Remove tasks ---");
- console.log();
+console.log();
 
 removeTask("Learn React");
 removeTask("Learn Python");
@@ -496,8 +492,8 @@ console.log(`Task exists "Learn Git": ${taskExists("Learn Git")}`);
 console.log();
 
 // Sort tasks
- const sortedTasksSort = getSortedTasksSort();
- const sortedTasks = getSortedTasks();
+const sortedTasksSort = getSortedTasksSort();
+const sortedTasks = getSortedTasks();
 console.log("--- Sorted tasks ---");
 console.log("Original tasks:");
 console.log(tasks);
@@ -506,14 +502,20 @@ console.log("Sorted with sort():", sortedTasksSort);
 console.log();
 console.log("Sorted with toSorted():", sortedTasks);
 console.log();
-console.log("Sorted descending with toSorted():", tasks.toSorted((a, b) => b.localeCompare(a)));
+console.log(
+  "Sorted descending with toSorted():",
+  tasks.toSorted((a, b) => b.localeCompare(a)),
+);
 console.log();
-console.log("Sorted ascending with toSorted():", tasks.toSorted((a, b) => a.localeCompare(b)));
+console.log(
+  "Sorted ascending with toSorted():",
+  tasks.toSorted((a, b) => a.localeCompare(b)),
+);
 console.log();
 
 // Display tasks
-console.log("--- Display tasks ---"); 
- console.log();
+console.log("--- Display tasks ---");
+console.log();
 
 // Display all tasks
 displayTasks();
@@ -521,22 +523,22 @@ console.log();
 
 // Display sorted tasks
 console.log("--- Sorted tasks ---");
-console.log()
+console.log();
 displayTasks(getSortedTasks());
 console.log();
 
 // Display task count
 console.log("--- Task count ---");
-console.log()
+console.log();
 console.log(`Total tasks: ${getTaskCount()}`);
 console.log();
 
 // Display search results
 console.log("--- Search results ---");
-console.log();  
- displayTasks(searchTasks("learn"));
- displayTasks(searchTasks("Does not exist"));
- console.log();
+console.log();
+displayTasks(searchTasks("learn"));
+displayTasks(searchTasks("Does not exist"));
+console.log();
 
 // Create a backup
 console.log("--- Create a backup ---");
