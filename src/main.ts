@@ -201,6 +201,69 @@ function getSortedTasks(): Task[] {
     );
 }
 
+// Get a readable label´s priority.
+function getPriorityLabel(priority: number): string {
+  switch (priority) {
+    case 1:
+      return "Low";
+    case 2:
+      return "Medium";
+    case 3:
+      return "High";
+    default:
+      return "Unknown";
+  }
+}
+
+// Get a readable label's completion status. 
+// Needs to be used by displayTasks() for instance.
+function getStatusLabel(isCompleted: boolean): string {
+  return isCompleted ? "Completed" : "Not completed";
+}
+
+// Display tasks with their details and time information.
+function displayTasks(taskList: Task[] = tasks): void {
+  if (taskList.length === 0) {
+    console.log("No tasks available.");
+    return;
+  }
+
+  console.log("================================");
+  console.log("          TASK TRACKER");
+  console.log("================================");
+
+  taskList.forEach((task, index) => {
+    const remainingMinutes = Math.max(
+      0,
+      task.estimatedMinutes - task.spentMinutes
+    );
+
+    const exceededMinutes = task.spentMinutes - task.estimatedMinutes;
+
+    const createdDate = new Date(task.createdAt)
+      .toLocaleDateString("sv-SE");
+
+    console.log(`\n${index + 1}. ${task.title}`);
+    console.log("--------------------------------");
+    console.log(`Description: ${task.description ?? "No description provided"}`);
+    console.log(`Priority: ${getPriorityLabel(task.priority)}`);
+    console.log(`Status: ${getStatusLabel(task.isCompleted)}`);
+    console.log(`Estimated time: ${task.estimatedMinutes} minutes`);
+    console.log(`Spent time: ${task.spentMinutes} minutes`);
+    console.log(`Remaining time: ${remainingMinutes} minutes`);
+
+    if (exceededMinutes > 0) {
+      console.log(`Exceeded time: ${exceededMinutes} minutes`);
+    }
+
+    console.log(`Created: ${createdDate}`);
+  });
+
+  console.log("\n================================");
+  console.log(`Total tasks: ${taskList.length}`);
+  console.log("================================");
+}
+
 // ========================================
 // Application
 // ========================================
@@ -214,12 +277,15 @@ addTask("", 2, 30);
 addTask("   ", 2, 30);
 addTask("Invalid priority", 5, 30);
 addTask("Invalid time", 2, -10);
-*/
+
 
 console.log(getTaskById("missing-id"));
+*/
 
+// Get the first tas in the array.
 const firstTask = tasks[0];
 
+// Test finding, updating, completing, reopening, tracking time, displaying and removing the first task.
 if (firstTask) {
   console.log(getTaskById(firstTask.id));
 
@@ -237,6 +303,8 @@ if (firstTask) {
   addSpentTime(firstTask.id, 45);
   addSpentTime(firstTask.id, -10);
   console.log("Total spent minutes:", firstTask.spentMinutes);
+
+  displayTasks();
 
   console.log("Before remove:", getTasks());
   removeTask(firstTask.id);
@@ -265,3 +333,31 @@ const titlesAfterSorting = getTasks().map((task) => task.title);
 console.log("Before sorting:", originalTitles);
 console.log("Sorted:", sortedTitles);
 console.log("After sorting:", titlesAfterSorting);
+
+// Display the priority of a single task.
+console.log(getPriorityLabel(1));
+console.log(getPriorityLabel(2));
+console.log(getPriorityLabel(3));
+console.log(getPriorityLabel(4));
+
+// THe function is not usable on its own.
+console.log(getStatusLabel(true));
+console.log(getStatusLabel(false));
+
+// Display all tasks
+displayTasks();
+
+// Display search results
+displayTasks(searchTasks("learn"));
+
+// Display completed tasks
+displayTasks(getCompletedTasks());
+
+// Display pending tasks
+displayTasks(getPendingTasks());
+
+// Display sorted tasks
+displayTasks(getSortedTasks());
+
+// Display an empty list
+displayTasks([]);
