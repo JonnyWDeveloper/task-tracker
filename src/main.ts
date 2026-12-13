@@ -77,7 +77,7 @@ function getTasks(): Task[] {
 
 // Find a task by its ID.
 function getTaskById(id: string): Task | undefined {
-  return tasks.find(task => task.id === id);
+  return tasks.find((task) => task.id === id);
 }
 
 // Update a task's details after validating the new values.
@@ -112,8 +112,8 @@ function updateTask(
   console.log(`Task updated: ${task.title}`);
 }
 
-// Mark the task with the given ID as completed.
-function completeTask(id: string): void {
+// Update the completion status of a task.
+function setTaskStatus(id: string, isCompleted: boolean): void {
   const task = getTaskById(id);
 
   if (!task) {
@@ -121,21 +121,19 @@ function completeTask(id: string): void {
     return;
   }
 
-  task.isCompleted = true;
-  console.log(`Task completed: ${task.title}`);
+  task.isCompleted = isCompleted;
+  const action = isCompleted ? "completed" : "reopened";
+  console.log(`Task ${action}: ${task.title}`);
+}
+
+// Mark the task with the given ID as completed.
+function completeTask(id: string): void {
+  setTaskStatus(id, true);
 }
 
 // Mark the task with the given ID as pending.
 function reopenTask(id: string): void {
-  const task = getTaskById(id);
-
-  if (!task) {
-    console.log("Task not found!");
-    return;
-  }
-
-  task.isCompleted = false;
-  console.log(`Task reopened: ${task.title}`);
+  setTaskStatus(id, false);
 }
 
 // Add a valid number of minutes to a task's spent time.
@@ -153,25 +151,23 @@ function addSpentTime(id: string, minutes: number): void {
   }
 
   task.spentMinutes += minutes;
-  console.log(`Time added to ${task.title}. Total: ${task.spentMinutes} minutes.`);
+  console.log(
+    `Time added to ${task.title}. Total: ${task.spentMinutes} minutes.`,
+  );
 }
 
 // Remove a task by its ID.
 function removeTask(id: string): void {
-    const index = tasks.findIndex(
-        (task) => task.id === id
-    );
+  const index = tasks.findIndex((task) => task.id === id);
 
-    if (index === -1) {
-        console.log("Task not found!");
-        return;
-    }
+  if (index === -1) {
+    console.log("Task not found!");
+    return;
+  }
 
-    const removedTask = tasks[index];
-
-    tasks.splice(index, 1);
-
-    console.log(`Task removed: ${removedTask.title}`);
+  const removedTask = tasks[index];
+  tasks.splice(index, 1);
+  console.log(`Task removed: ${removedTask.title}`);
 }
 
 // Find tasks whose titles contain the search text, ignoring case.
@@ -193,15 +189,12 @@ function getPendingTasks(): Task[] {
   return tasks.filter((task) => !task.isCompleted);
 }
 
-
 // Return a copy of the task list sorted alphabetically by title.
 function getSortedTasks(): Task[] {
-    return tasks.toSorted(
-        (a, b) => a.title.localeCompare(b.title)
-    );
+  return tasks.toSorted((a, b) => a.title.localeCompare(b.title));
 }
 
-// Get a readable label´s priority.
+// Convert a numeric priority to a readable label.
 function getPriorityLabel(priority: number): string {
   switch (priority) {
     case 1:
@@ -215,8 +208,7 @@ function getPriorityLabel(priority: number): string {
   }
 }
 
-// Get a readable label's completion status. 
-// Needs to be used by displayTasks() for instance.
+// Return a readable label for the task's completion status.
 function getStatusLabel(isCompleted: boolean): string {
   return isCompleted ? "Completed" : "Not completed";
 }
@@ -233,19 +225,17 @@ function displayTasks(taskList: Task[] = tasks): void {
   console.log("================================");
 
   taskList.forEach((task, index) => {
-    const remainingMinutes = Math.max(
-      0,
-      task.estimatedMinutes - task.spentMinutes
-    );
+    const timeDifference = task.estimatedMinutes - task.spentMinutes;
+    const remainingMinutes = Math.max(0, timeDifference);
+    const exceededMinutes = Math.max(0, -timeDifference);
 
-    const exceededMinutes = task.spentMinutes - task.estimatedMinutes;
-
-    const createdDate = new Date(task.createdAt)
-      .toLocaleDateString("sv-SE");
+    const createdDate = new Date(task.createdAt).toLocaleDateString("sv-SE");
 
     console.log(`\n${index + 1}. ${task.title}`);
     console.log("--------------------------------");
-    console.log(`Description: ${task.description ?? "No description provided"}`);
+    console.log(
+      `Description: ${task.description?.trim() || "No description provided"}`,
+    );
     console.log(`Priority: ${getPriorityLabel(task.priority)}`);
     console.log(`Status: ${getStatusLabel(task.isCompleted)}`);
     console.log(`Estimated time: ${task.estimatedMinutes} minutes`);
@@ -260,95 +250,125 @@ function displayTasks(taskList: Task[] = tasks): void {
   });
 
   console.log("\n================================");
-  console.log(`Total tasks: ${taskList.length}`);
+  console.log(`Total tasks: ${getTaskCount(taskList)}`);
   console.log("================================");
+}
+
+// Count all tasks or the tasks in a supplied list.
+function getTaskCount(taskList: Task[] = tasks): number {
+  return taskList.length;
+}
+
+// Display application statistics
+function displayStatistics(): void {
+  const totalTasks = getTaskCount();
+  const completedTasks = getCompletedTasks().length;
+  const pendingTasks = totalTasks - completedTasks;
+
+  const completionRate =
+    totalTasks > 0 ? (completedTasks / totalTasks) * 100 : 0;
+
+  console.log(`
+================================
+          STATISTICS
+================================
+
+Total tasks: ${totalTasks}
+Completed: ${completedTasks}
+Pending: ${pendingTasks}
+Completion rate: ${completionRate.toFixed(0)}%
+
+================================
+`);
+}
+
+// Create an independent copy of all tasks.
+// structuredClone() copies the task objects too. [...tasks] would share them.
+function getBackup(): Task[] {
+  return structuredClone(tasks);
 }
 
 // ========================================
 // Application
 // ========================================
-addTask("Learn TypeScript", 3, 60, "Practice TypeScript fundamentals");
-addTask("Practice CSS", 2, 45);
-addTask("Learn Git", 1, 30);
 
-/*
-addTask("Learn Git", 3, 60, "The fundamentals of Git");
+// Test empty task list
+displayTasks();
+displayStatistics();
+
+// Create tasks
+const firstTask = addTask(
+  "Learn TypeScript",
+  3,
+  60,
+  "Practice TypeScript fundamentals",
+);
+
+const secondTask = addTask("Practice CSS", 2, 45, "Practice Flexbox and Grid");
+
+const thirdTask = addTask("Learn Git", 1, 30);
+
+addTask("Update portfolio", 2, 90, "Add new projects");
+addTask("Read documentation", 1, 20, "Read about arrays");
+
+// Test invalid input
 addTask("", 2, 30);
 addTask("   ", 2, 30);
 addTask("Invalid priority", 5, 30);
 addTask("Invalid time", 2, -10);
 
-
-console.log(getTaskById("missing-id"));
-*/
-
-// Get the first tas in the array.
-const firstTask = tasks[0];
-
-// Test finding, updating, completing, reopening, tracking time, displaying and removing the first task.
-if (firstTask) {
-  console.log(getTaskById(firstTask.id));
-
-  console.log("Description before update:", firstTask.description);
-  updateTask(firstTask.id, "Learn TypeScript Basics", 2, 60);
-  console.log("Description after update:", firstTask.description);
-
-  completeTask(firstTask.id);
-  console.log(firstTask.isCompleted);
-
-  reopenTask(firstTask.id);
-  console.log(firstTask.isCompleted);
-
-  addSpentTime(firstTask.id, 20);
-  addSpentTime(firstTask.id, 45);
-  addSpentTime(firstTask.id, -10);
-  console.log("Total spent minutes:", firstTask.spentMinutes);
-
-  displayTasks();
-
-  console.log("Before remove:", getTasks());
-  removeTask(firstTask.id);
-  console.log("After remove:", getTasks());
-}
-
-removeTask("missing-id");
-
-console.log(searchTasks("learn"));
-console.log(searchTasks("LEARN"));
-console.log(searchTasks("something else"));
-
-const nextTask = getTasks()[0];
-
-if (nextTask) {
-  completeTask(nextTask.id);
-}
-
-console.log("Completed:", getCompletedTasks().map((task) => task.title));
-console.log("Pending:", getPendingTasks().map((task) => task.title));
-
-const originalTitles = getTasks().map((task) => task.title);
-const sortedTitles = getSortedTasks().map((task) => task.title);
-const titlesAfterSorting = getTasks().map((task) => task.title);
-
-console.log("Before sorting:", originalTitles);
-console.log("Sorted:", sortedTitles);
-console.log("After sorting:", titlesAfterSorting);
-
-// Display the priority of a single task.
-console.log(getPriorityLabel(1));
-console.log(getPriorityLabel(2));
-console.log(getPriorityLabel(3));
-console.log(getPriorityLabel(4));
-
-// THe function is not usable on its own.
-console.log(getStatusLabel(true));
-console.log(getStatusLabel(false));
-
 // Display all tasks
 displayTasks();
 
-// Display search results
+// Test finding, updating and changing task status
+if (firstTask) {
+  // Find task by ID
+  console.log(getTaskById(firstTask.id));
+
+  // Update task
+  updateTask(firstTask.id, "Learn TypeScript Basics", 3, 60);
+
+  // Complete and reopen task
+  completeTask(firstTask.id);
+  reopenTask(firstTask.id);
+
+  // Register spent time
+  addSpentTime(firstTask.id, 20);
+  addSpentTime(firstTask.id, 50);
+
+  // Test invalid spent time
+  addSpentTime(firstTask.id, -10);
+
+  // Complete task
+  completeTask(firstTask.id);
+}
+
+// Register time on another task
+if (secondTask) {
+  addSpentTime(secondTask.id, 20);
+}
+
+// Display updated tasks
+displayTasks();
+
+// Remove task
+if (thirdTask) {
+  removeTask(thirdTask.id);
+}
+
+// Test missing IDs
+console.log(getTaskById("missing-id"));
+updateTask("missing-id", "Test", 2, 30);
+completeTask("missing-id");
+reopenTask("missing-id");
+addSpentTime("missing-id", 15);
+removeTask("missing-id");
+
+// Test search
 displayTasks(searchTasks("learn"));
+displayTasks(searchTasks("LEARN"));
+displayTasks(searchTasks("typescript"));
+displayTasks(searchTasks("something else"));
 
 // Display completed tasks
 displayTasks(getCompletedTasks());
@@ -359,5 +379,34 @@ displayTasks(getPendingTasks());
 // Display sorted tasks
 displayTasks(getSortedTasks());
 
-// Display an empty list
-displayTasks([]);
+// Test priority labels
+console.log(getPriorityLabel(1));
+console.log(getPriorityLabel(2));
+console.log(getPriorityLabel(3));
+console.log(getPriorityLabel(4));
+
+// Test status labels
+console.log(getStatusLabel(true));
+console.log(getStatusLabel(false));
+
+// Test task count
+console.log("Total tasks:", getTaskCount());
+console.log("Completed:", getTaskCount(getCompletedTasks()));
+console.log("Pending:", getTaskCount(getPendingTasks()));
+console.log("Empty list:", getTaskCount([]));
+
+// Display statistics
+displayStatistics();
+
+// Create an independent backup
+const backupTasks = getBackup();
+const backupTask = backupTasks[0];
+
+// Modify the backup
+if (backupTask) {
+  backupTask.title = "Modified backup task";
+}
+
+// Compare original and backup
+console.log("Original tasks:", getTasks());
+console.log("Backup tasks:", backupTasks);
