@@ -1,16 +1,20 @@
 // ========================================
 // Types
 // ========================================
-type Task = {
+type Priority = "low" | "medium" | "high";
+
+type TaskStatus = "todo" | "in-progress" | "completed";
+
+interface Task {
   id: string;
   title: string;
   description?: string;
-  priority: number;
-  isCompleted: boolean;
+  priority: Priority;
+  status: TaskStatus;
   estimatedMinutes: number;
   spentMinutes: number;
   createdAt: string;
-};
+}
 
 // ========================================
 // Data
@@ -21,19 +25,10 @@ const tasks: Task[] = [];
 // Functions
 // ========================================
 
-// Check that the title, priority, and estimated time are valid.
-function validateTask(
-  title: string,
-  priority: number,
-  estimatedMinutes: number,
-): boolean {
+// Check that the title, and estimated time are valid.
+function validateTask(title: string, estimatedMinutes: number): boolean {
   if (title.trim() === "") {
     console.log("Task title cannot be empty!\n");
-    return false;
-  }
-
-  if (![1, 2, 3].includes(priority)) {
-    console.log("Priority must be 1, 2 or 3!\n");
     return false;
   }
 
@@ -48,20 +43,20 @@ function validateTask(
 // Create and store a new task after validating its details.
 function addTask(
   title: string,
-  priority: number,
+  priority: Priority,
   estimatedMinutes: number,
   description?: string,
 ): Task | undefined {
-  if (!validateTask(title, priority, estimatedMinutes)) {
+  if (!validateTask(title, estimatedMinutes)) {
     return undefined;
   }
 
   const task: Task = {
     id: crypto.randomUUID(),
     title: title.trim(),
-    description,
+    description: description?.trim() || undefined,
     priority,
-    isCompleted: false,
+    status: "todo",
     estimatedMinutes,
     spentMinutes: 0,
     createdAt: new Date().toISOString(),
@@ -84,7 +79,7 @@ function getTaskById(id: string): Task | undefined {
 function updateTask(
   id: string,
   title: string,
-  priority: number,
+  priority: Priority,
   estimatedMinutes: number,
   description?: string,
 ): void {
@@ -95,7 +90,7 @@ function updateTask(
     return;
   }
 
-  if (!validateTask(title, priority, estimatedMinutes)) {
+  if (!validateTask(title, estimatedMinutes)) {
     return;
   }
 
@@ -103,17 +98,13 @@ function updateTask(
   task.priority = priority;
   task.estimatedMinutes = estimatedMinutes;
 
-  if (description === undefined) {
-    delete task.description;
-  } else {
-    task.description = description;
-  }
+  task.description = description?.trim() || undefined;
 
   console.log(`Task updated: ${task.title}`);
 }
 
 // Update the completion status of a task.
-function setTaskStatus(id: string, isCompleted: boolean): void {
+function updateTaskStatus(id: string, status: TaskStatus): void {
   const task = getTaskById(id);
 
   if (!task) {
@@ -121,19 +112,8 @@ function setTaskStatus(id: string, isCompleted: boolean): void {
     return;
   }
 
-  task.isCompleted = isCompleted;
-  const action = isCompleted ? "completed" : "reopened";
-  console.log(`Task ${action}: ${task.title}`);
-}
-
-// Mark the task with the given ID as completed.
-function completeTask(id: string): void {
-  setTaskStatus(id, true);
-}
-
-// Mark the task with the given ID as pending.
-function reopenTask(id: string): void {
-  setTaskStatus(id, false);
+  task.status = status;
+  console.log(`Task status updated to ${status}: ${task.title}`);
 }
 
 // Add a valid number of minutes to a task's spent time.
@@ -179,14 +159,19 @@ function searchTasks(query: string): Task[] {
   );
 }
 
+// Return all tasks with the specified status.
+function getTasksByStatus(status: TaskStatus): Task[] {
+  return tasks.filter((task) => task.status === status);
+}
+
 // Return the completed tasks.
 function getCompletedTasks(): Task[] {
-  return tasks.filter((task) => task.isCompleted);
+  return getTasksByStatus("completed");
 }
 
 // Return the tasks that are still pending.
 function getPendingTasks(): Task[] {
-  return tasks.filter((task) => !task.isCompleted);
+  return tasks.filter((task) => task.status !== "completed");
 }
 
 // Return a copy of the task list sorted alphabetically by title.
@@ -194,23 +179,28 @@ function getSortedTasks(): Task[] {
   return tasks.toSorted((a, b) => a.title.localeCompare(b.title));
 }
 
-// Convert a numeric priority to a readable label.
-function getPriorityLabel(priority: number): string {
+// Convert a priority to a readable label.
+function getPriorityLabel(priority: Priority): string {
   switch (priority) {
-    case 1:
+    case "low":
       return "Low";
-    case 2:
+    case "medium":
       return "Medium";
-    case 3:
+    case "high":
       return "High";
-    default:
-      return "Unknown";
   }
 }
 
-// Return a readable label for the task's completion status.
-function getStatusLabel(isCompleted: boolean): string {
-  return isCompleted ? "Completed" : "Not completed";
+// Convert a task status to a readable label.
+function getStatusLabel(status: TaskStatus): string {
+  switch (status) {
+    case "todo":
+      return "To do";
+    case "in-progress":
+      return "In progress";
+    case "completed":
+      return "Completed";
+  }
 }
 
 // Display tasks with their details and time information.
@@ -228,16 +218,14 @@ function displayTasks(taskList: Task[] = tasks): void {
     const timeDifference = task.estimatedMinutes - task.spentMinutes;
     const remainingMinutes = Math.max(0, timeDifference);
     const exceededMinutes = Math.max(0, -timeDifference);
-
     const createdDate = new Date(task.createdAt).toLocaleDateString("sv-SE");
+    const displayDescription = task.description ?? "No description provided";
 
     console.log(`\n${index + 1}. ${task.title}`);
     console.log("--------------------------------");
-    console.log(
-      `Description: ${task.description?.trim() || "No description provided"}`,
-    );
+    console.log(`Description: ${displayDescription}`);
     console.log(`Priority: ${getPriorityLabel(task.priority)}`);
-    console.log(`Status: ${getStatusLabel(task.isCompleted)}`);
+    console.log(`Status: ${getStatusLabel(task.status)}`);
     console.log(`Estimated time: ${task.estimatedMinutes} minutes`);
     console.log(`Spent time: ${task.spentMinutes} minutes`);
     console.log(`Remaining time: ${remainingMinutes} minutes`);
