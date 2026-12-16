@@ -19,7 +19,7 @@ interface Task {
 // ========================================
 // Data
 // ========================================
-const tasks: Task[] = [];
+const tasks: Task[] = []; // "Single sorce of truth"
 
 // ========================================
 // Functions
@@ -113,7 +113,9 @@ function updateTaskStatus(id: string, status: TaskStatus): void {
   }
 
   task.status = status;
-  console.log(`Task status updated to ${getStatusLabel(status)}: ${task.title}`);
+  console.log(
+    `Task status updated to ${getStatusLabel(status)}: ${task.title}`,
+  );
 }
 
 // Add a valid number of minutes to a task's spent time.
@@ -203,7 +205,7 @@ function getStatusLabel(status: TaskStatus): string {
 }
 
 // Display tasks with their details and time information.
-function displayTasks(taskList: Task[] = tasks): void {
+/* function displayTasks(taskList: Task[] = tasks): void {
   if (taskList.length === 0) {
     console.log("No tasks available.");
     return;
@@ -252,14 +254,14 @@ function displayTasks(taskList: Task[] = tasks): void {
   console.log(`Total tasks: ${getTaskCount(taskList)}`);
   console.log("================================");
 }
-
+ */
 // Count all tasks or the tasks in a supplied list.
 function getTaskCount(taskList: Task[] = tasks): number {
   return taskList.length;
 }
 
 // Display application statistics
-function displayStatistics(): void {
+/* function displayStatistics(): void {
   const totalTasks = getTaskCount();
   const completedTasks = getCompletedTasks().length;
   const pendingTasks = totalTasks - completedTasks;
@@ -280,152 +282,273 @@ Completion rate: ${completionRate.toFixed(0)}%
 ================================
 `);
 }
-
+ */
 // Create an independent copy of all tasks.
 // structuredClone() copies the task objects too. [...tasks] would share them.
 function getBackup(): Task[] {
   return structuredClone(tasks);
 }
 
+function createTaskCard(task: Task): HTMLLIElement {
+  const taskCard = document.createElement("li");
+  taskCard.classList.add("task-card");
+  taskCard.dataset.taskId = task.id;
+
+  const header = document.createElement("div");
+  header.classList.add("task-header");
+
+  const content = document.createElement("div");
+
+  const title = document.createElement("h3");
+  title.textContent = task.title;
+
+  const description = document.createElement("p");
+  description.classList.add("task-description");
+  description.textContent = task.description ?? "No description provided";
+
+  content.append(title, description);
+  header.append(content);
+  taskCard.append(header);
+
+  const time = document.createElement("div");
+  time.classList.add("task-time");
+
+  const timeDifference = task.estimatedMinutes - task.spentMinutes;
+  const remainingMinutes = Math.max(0, timeDifference);
+  const exceededMinutes = Math.max(0, -timeDifference);
+
+  const estimatedTime = document.createElement("span");
+  estimatedTime.textContent = `Estimated: ${task.estimatedMinutes} min`;
+
+  const spentTime = document.createElement("span");
+  spentTime.textContent = `Spent: ${task.spentMinutes} min`;
+
+  const remainingTime = document.createElement("span");
+  remainingTime.textContent = `Remaining: ${remainingMinutes} min`;
+
+  time.append(estimatedTime, spentTime, remainingTime);
+
+  if (exceededMinutes > 0) {
+    const exceededTime = document.createElement("span");
+    exceededTime.classList.add("time-exceeded");
+    exceededTime.textContent = `Exceeded: ${exceededMinutes} min`;
+
+    time.append(exceededTime);
+  }
+
+  taskCard.append(time);
+
+  const meta = document.createElement("div");
+  meta.classList.add("task-meta");
+
+  const priority = document.createElement("span");
+  priority.classList.add("badge", `priority-${task.priority}`);
+  priority.textContent = `${getPriorityLabel(task.priority)}`;
+
+  const status = document.createElement("span");
+  status.classList.add("badge", `status-${task.status}`);
+  status.textContent = getStatusLabel(task.status);
+  meta.append(priority, status);
+
+
+  taskCard.append(meta);
+
+  return taskCard;
+}
+
+function renderTasks(taskList: Task[] = tasks) {
+  const taskListElement = document.querySelector("#task-list");
+
+  const emptyState = document.querySelector<HTMLElement>("#empty-state");
+  emptyState;
+
+  if (!taskListElement || !emptyState) {
+    return;
+  }
+
+  taskListElement.replaceChildren();
+
+  emptyState.hidden = taskList.length !== 0;
+
+  taskList.forEach((task) => {
+    const taskCard = createTaskCard(task);
+    taskListElement.append(taskCard);
+  });
+
+  /*  taskList.forEach((task) => {   // Temporary card before the function createTaskCard was created.
+    const taskCard = document.createElement("li");
+    taskCard.classList.add("task-card");
+    taskCard.textContent = task.title;
+    taskListElement.append(taskCard);
+  }); */
+}
+
+function renderStatistics(): void {
+  const totalTasks = getTaskCount();
+
+  const completedTasks = getCompletedTasks().length;
+
+  const totalElement = document.querySelector("#total-tasks");
+
+  const completedElement = document.querySelector("#completed-tasks");
+
+  if (totalElement) {
+    totalElement.textContent = String(totalTasks);
+  }
+
+  if (completedElement) {
+    completedElement.textContent = String(completedTasks);
+  }
+}
+
 // ========================================
 // Application
 // ========================================
 
-// Test empty task list
-displayTasks();
-displayStatistics();
+/* displayTasks();
+displayStatistics(); */
 
-// Create tasks
 const firstTask = addTask(
   "Learn TypeScript",
   "high",
   60,
-  "Practice TypeScript fundamentals",
+  "Practise TypeScript fundamentals",
 );
 
-const secondTask = addTask("Practice CSS", "medium", 45);
+const secondTask = addTask(
+  "Practice CSS3",
+  "high",
+  90,
+  "Practice Flexbox and Grid",
+);
 
 const thirdTask = addTask("Learn Git", "low", 30);
+thirdTask && (thirdTask.estimatedMinutes = 60);
+thirdTask && (thirdTask.priority = "medium");
+thirdTask && (thirdTask.description = "The Fundamentals of Git");
 
-addTask("Update portfolio", "medium", 90, "Add new projects");
-addTask("Read documentation", "low", 20, "Read about arrays");
+const fourthTask = addTask(
+  "Update portfolio",
+  "medium",
+  120,
+  "Add recent projects to portfolio",
+);
 
-// Test invalid input
-addTask("", "low", 30);
-addTask("   ", "medium", 30);
-addTask("Invalid time", "medium", -10);
-addTask("Zero time", "high", 0);
-addTask("Invalid number", "low", NaN);
-addTask("Infinite time", "low", Infinity);
-
-// Display all tasks
-displayTasks();
-
-// Test finding and changing task status
-if (firstTask) {
-  // Find task by ID
-  console.log(getTaskById(firstTask.id));
-
-  // Test all three statuses
-  updateTaskStatus(firstTask.id, "in-progress");
-  updateTaskStatus(firstTask.id, "completed");
-  updateTaskStatus(firstTask.id, "todo");
-
-  // Register spent time
-  addSpentTime(firstTask.id, 20);
-  addSpentTime(firstTask.id, 50);
-
-  // Test invalid spent time
-  addSpentTime(firstTask.id, -10);
-
-  // Complete task
-  updateTaskStatus(firstTask.id, "completed");
-}
-
-// Update second task
 if (secondTask) {
-  updateTask(
-    secondTask.id,
-    "Practice modern CSS",
-    "high",
-    90,
-    "Practice Flexbox and Grid",
-  );
-
-  // Start working on the task
   updateTaskStatus(secondTask.id, "in-progress");
-
-  // Register spent time
   addSpentTime(secondTask.id, 20);
 }
 
-// Display updated tasks
-displayTasks();
+thirdTask &&
+  (updateTaskStatus(thirdTask.id, "completed"),
+  addSpentTime(thirdTask?.id, 80));
 
-// Remove task
-if (thirdTask) {
-  removeTask(thirdTask.id);
+if (fourthTask) {
+  updateTaskStatus(fourthTask.id, "completed");
 }
 
-// Test missing IDs
-console.log(getTaskById("missing-id"));
-updateTask("missing-id", "Test", "medium", 30);
-updateTaskStatus("missing-id", "completed");
-addSpentTime("missing-id", 15);
-removeTask("missing-id");
+/* const totalElement = document.querySelector("#total-tasks");
 
-// Test search
-displayTasks(searchTasks("learn"));
-displayTasks(searchTasks("LEARN"));
-displayTasks(searchTasks("typescript"));
-displayTasks(searchTasks("something else"));
+if (totalElement) {
+  totalElement.textContent = String(getTaskCount());
+} */
 
-// Filter tasks by status
-displayTasks(getTasksByStatus("todo"));
-displayTasks(getTasksByStatus("in-progress"));
-displayTasks(getTasksByStatus("completed"));
+// Generics
+/* const completionProgress = document.querySelector<HTMLProgressElement>(
+  "#completion-progress",
+);
+if (completionProgress) {
+  completionProgress.value = 50;
+}
+ */
+/* const searchInput = document.querySelector("#task-search");
 
-// Display completed tasks
-displayTasks(getCompletedTasks());
+if(searchInput instanceof HTMLInputElement){
+  console.log(searchInput.value);
+}
+// Generics 
+const newTaskButton = document.querySelector<HTMLButtonElement>("#task-search");
+const statusFilter = document.querySelector<HTMLSelectElement>("#status-filter");
+const taskForm = document.querySelector<HTMLFormElement>("#task-form");
+const completionProgress = document.querySelector<HTMLProgressElement>("#completion-progress");
+[newTaskButton, statusFilter, taskForm, completionProgress]
+  .forEach(element => console.log(element)); */
 
-// Display pending tasks
-displayTasks(getPendingTasks());
+/* const totalElement = document.querySelector("#total-tasks");
 
-// Display sorted tasks
-displayTasks(getSortedTasks());
-
-// Test priority labels
-console.log(getPriorityLabel("low"));
-console.log(getPriorityLabel("medium"));
-console.log(getPriorityLabel("high"));
-
-// Test status labels
-console.log(getStatusLabel("todo"));
-console.log(getStatusLabel("in-progress"));
-console.log(getStatusLabel("completed"));
-
-// Test task count
-console.log("Total tasks:", getTaskCount());
-console.log("Completed:", getTaskCount(getCompletedTasks()));
-console.log("Pending:", getTaskCount(getPendingTasks()));
-console.log("Empty list:", getTaskCount([]));
-
-// Display statistics
-displayStatistics();
-
-// Create an independent backup
-const backupTasks = getBackup();
-const backupTask = backupTasks[0];
-
-// Modify the backup
-if (backupTask) {
-  backupTask.title = "Modified backup task";
+if (totalElement) {
+  totalElement.textContent = String(getTaskCount());
 }
 
-// Compare original and backup
-console.log("Original tasks:", getTasks());
-console.log("Backup tasks:", backupTasks);
+const heading = document.querySelector("h1");
 
-// Type checking
-// addTask("Invalid priority", "urgent", 30);
-// updateTaskStatus("some-id", "finished");
+const title = heading?.textContent?? "unknown title";
+console.log (title); */
+/* const heading = document.querySelector("h1");
+ const input = document.querySelector("input");
+ const button = document.querySelector("button"); 
+
+if (heading) {
+  heading.textContent = "A Typescript Tracker";
+} */
+/* 
+function updateHeading(): void {
+  const heading = document.querySelector("h1");
+  if (!heading) {
+    return;
+  }
+  heading.textContent = "A Typescript Tracker";
+} */
+
+/* const heading = document.querySelector("h1");
+
+if (heading) {
+  heading.classList.add("highlight");
+}
+
+heading?.classList.add("highlight");
+
+ */
+/*const taskListElement = document.querySelector("#task-list");
+
+if (taskListElement) {
+   const firstListElement = document.createElement("li");
+  firstListElement.textContent = "Learn Typescript  ";
+
+  const secondListElement = document.createElement("li");
+  secondListElement.textContent = "Practise CSS";
+
+  const thirdListElement = document.createElement("li");
+  thirdListElement.textContent = "Learn Git";
+
+  taskListElement.append(firstListElement);
+  taskListElement.append(secondListElement);
+  taskListElement.prepend(thirdListElement); 
+
+  const taskCard = document.createElement("li");
+  taskCard.classList.add("task-card");
+
+  const title = document.createElement("h3");
+  title.textContent = "Learn TypeScript";
+
+  const description = document.createElement("p");
+  description.textContent = "Practise Typescript fundamentals";
+  description.classList.add("task-description");
+
+  taskCard.append(title, description);
+  taskListElement.append(taskCard);
+}
+
+if(taskListElement){
+  taskListElement.replaceChildren();
+} */
+
+/*  renderTasks();
+renderTasks(getCompletedTasks());
+renderTasks(getPendingTasks());
+renderTasks(getSortedTasks());
+renderTasks(searchTasks("learn"));
+renderTasks([]);
+*/
+renderStatistics();
+renderTasks(getSortedTasks());
