@@ -1,8 +1,5 @@
 node_modules/
-mainMax.ts
-.vscode/*
-!.vscode/tasks.json
-!.vscode/launch.json
+.vscode/
 /src/mainOld.ts
 /src/mainOld2.ts
 /src/mainMain.ts
