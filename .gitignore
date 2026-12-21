@@ -1,6 +1,5 @@
 node_modules/
 mainMax.ts
-/dist
 .vscode/*
 !.vscode/tasks.json
 !.vscode/launch.json
