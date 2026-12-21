@@ -4,18 +4,21 @@
   "description": "A simple task tracker application",
   "main": "dist/main.js",
   "scripts": {
+    "lint": "eslint src",
     "build": "tsc",
-    "start": "node dist/main.js",
+    "start": "npm run watch",
     "watch": "tsc --watch",
-    "dev": "concurrently -n \"BUILD,RUN\" -c \"yellow,green\" \"tsc --watch\" \"node --watch dist/main.js\""
+    "dev": "npm run watch"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
   "devDependencies": {
+    "@eslint/js": "^10.0.0",
     "@types/node": "^26.6.11",
-    "concurrently": "^10.1.0",
+    "eslint": "^10.0.0",
+    "task-tracker-lint": "file:tools/lint",
     "typescript": "^7.0.2"
   }
 }
