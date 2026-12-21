@@ -1,0 +1,29 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Task Tracker (Edge)",
+      "type": "msedge",
+      "request": "launch",
+      "file": "${workspaceFolder}/index.html",
+      "preLaunchTask": "npm: build",
+      "webRoot": "${workspaceFolder}"
+    },
+    {
+      "name": "Task Tracker (Live Server)",
+      "type": "editor-browser",
+      "request": "launch",
+      "url": "http://127.0.0.1:5500/",
+      "webRoot": "${workspaceFolder}",
+      "preLaunchTask": "Watch TypeScript",
+      "internalConsoleOptions": "openOnSessionStart"
+    },
+    {
+      "name": "Edge (current HTML file)",
+      "type": "msedge",
+      "request": "launch",
+      "file": "${file}",
+      "webRoot": "${workspaceFolder}"
+    }
+  ]
+}

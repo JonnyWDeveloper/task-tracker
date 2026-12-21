@@ -1,63 +1,330 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Task Tracker</title>
-    <link rel="icon" type="image/svg+xml" href="./task-tracker.svg">
+
     <link rel="stylesheet" href="./css/style.css">
+
     <script type="module" src="./dist/main.js"></script>
 </head>
+
 <body>
-    <a class="skip-link" href="#main-content">Skip to content</a>
+
+    <a class="skip-link" href="#main-content">
+        Skip to content
+    </a>
+
     <header class="site-header">
         <div class="container header-content">
-            <div class="brand"><span class="brand-icon" aria-hidden="true">✓</span> Task Tracker</div>
-            <button id="new-task-button" class="button button-primary" type="button" disabled>+ New task</button>
+
+            <div class="brand">
+                <span class="brand-icon" aria-hidden="true">
+                    ✓
+                </span>
+
+                Task Tracker
+            </div>
+
+            <button id="new-task-button" class="button button-primary" type="button" disabled>
+                + New task
+            </button>
+
         </div>
     </header>
+
     <main id="main-content" class="container" tabindex="-1">
+
+        <!-- Overview -->
+
         <section aria-labelledby="overview-heading">
-            <p class="eyebrow">YOUR WORKSPACE</p>
-            <h1 id="overview-heading">Overview</h1>
-            <p class="muted">Organize your work and keep track of your progress.</p>
+
+            <p class="eyebrow">
+                YOUR WORKSPACE
+            </p>
+
+            <h1 id="overview-heading">
+                Overview
+            </h1>
+
+            <p class="muted">
+                Organize your work and keep track of
+                your progress.
+            </p>
+
             <dl class="stats-grid">
-                <div class="stat-card"><dt>Total tasks</dt><dd id="total-tasks">0</dd></div>
-                <div class="stat-card"><dt>To do</dt><dd id="todo-tasks">0</dd></div>
-                <div class="stat-card"><dt>In progress</dt><dd id="in-progress-tasks">0</dd></div>
-                <div class="stat-card"><dt>Completed</dt><dd id="completed-tasks">0</dd></div>
-            </dl>
-            <div class="progress-card">
-                <div class="progress-heading"><label for="completion-progress">Overall progress</label><span id="completion-rate">0%</span></div>
-                <progress id="completion-progress" max="100" value="0">0%</progress>
-            </div>
-        </section>
-        <section class="tasks-section" aria-labelledby="tasks-heading">
-            <h2 id="tasks-heading">My tasks</h2>
-            <div class="toolbar">
-                <div class="field search-field"><label for="task-search">Search tasks</label><input id="task-search" type="search" placeholder="Search by title…" disabled></div>
-                <div class="field"><label for="status-filter">Status</label><select id="status-filter" disabled><option value="all">All statuses</option><option value="todo">To do</option><option value="in-progress">In progress</option><option value="completed">Completed</option></select></div>
-                <div class="field"><label for="priority-filter">Priority</label><select id="priority-filter" disabled><option value="all">All priorities</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></div>
-                <div class="field"><label for="sort-order">Sort by</label><select id="sort-order" disabled><option value="default">Default</option><option value="title">Title</option><option value="priority">Priority</option></select></div>
-            </div>
-            <p id="task-count" class="muted result-count" role="status">0 tasks</p>
-            <ul id="task-list" class="task-list"></ul>
-            <p id="empty-state" class="empty-state">No tasks available.</p>
-        </section>
-        <section id="task-form-section" class="form-card" aria-labelledby="form-heading" hidden>
-            <h2 id="form-heading">New task</h2>
-            <form id="task-form">
-                <div class="field"><label for="task-title">Title</label><input id="task-title" name="title" required></div>
-                <div class="field"><label for="task-description">Description (optional)</label><textarea id="task-description" name="description" rows="3"></textarea></div>
-                <div class="form-grid">
-                    <div class="field"><label for="task-priority">Priority</label><select id="task-priority" name="priority" required><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></div>
-                    <div class="field"><label for="task-estimated-minutes">Estimated minutes</label><input id="task-estimated-minutes" name="estimatedMinutes" type="number" min="1" step="1" required></div>
+
+                <div class="stat-card">
+                    <dt>Total tasks</dt>
+                    <dd id="total-tasks">0</dd>
                 </div>
-                <p id="form-error" role="alert" class="form-error"></p>
-                <div class="task-actions"><button class="button button-primary" type="submit">Save task</button><button id="cancel-task-button" class="button" type="button">Cancel</button></div>
-            </form>
+
+                <div class="stat-card">
+                    <dt>To do</dt>
+                    <dd id="todo-tasks">0</dd>
+                </div>
+
+                <div class="stat-card">
+                    <dt>In progress</dt>
+                    <dd id="in-progress-tasks">0</dd>
+                </div>
+
+                <div class="stat-card">
+                    <dt>Completed</dt>
+                    <dd id="completed-tasks">0</dd>
+                </div>
+
+            </dl>
+
+            <div class="progress-card">
+
+                <div class="progress-heading">
+
+                    <label for="completion-progress">
+                        Overall progress
+                    </label>
+
+                    <span id="completion-rate">
+                        0%
+                    </span>
+
+                </div>
+
+                <progress id="completion-progress" max="100" value="0">
+                    0%
+                </progress>
+
+            </div>
+
         </section>
+
+
+        <!-- Application feedback -->
+
+        <p id="app-feedback" class="app-feedback" role="status"></p>
+
+
+        <!-- Task list -->
+
+        <section class="tasks-section" aria-labelledby="tasks-heading">
+
+            <h2 id="tasks-heading">
+                My tasks
+            </h2>
+
+            <div class="toolbar">
+
+                <div class="field search-field">
+
+                    <label for="task-search">
+                        Search tasks
+                    </label>
+
+                    <input id="task-search" type="search" placeholder="Search by title…" disabled>
+
+                </div>
+
+                <div class="field">
+
+                    <label for="status-filter">
+                        Status
+                    </label>
+
+                    <select id="status-filter" disabled>
+
+                        <option value="all">
+                            All statuses
+                        </option>
+
+                        <option value="todo">
+                            To do
+                        </option>
+
+                        <option value="in-progress">
+                            In progress
+                        </option>
+
+                        <option value="completed">
+                            Completed
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="field">
+
+                    <label for="priority-filter">
+                        Priority
+                    </label>
+
+                    <select id="priority-filter" disabled>
+
+                        <option value="all">
+                            All priorities
+                        </option>
+
+                        <option value="low">
+                            Low
+                        </option>
+
+                        <option value="medium">
+                            Medium
+                        </option>
+
+                        <option value="high">
+                            High
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="field">
+
+                    <label for="sort-order">
+                        Sort by
+                    </label>
+
+                    <select id="sort-order" disabled>
+
+                        <option value="default">
+                            Default
+                        </option>
+
+                        <option value="title">
+                            Title
+                        </option>
+
+                        <option value="priority">
+                            Priority
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+            <p id="task-count" class="muted result-count" role="status">
+                0 tasks
+            </p>
+
+            <ul id="task-list" class="task-list"></ul>
+
+            <p id="empty-state" class="empty-state">
+                No tasks available.
+            </p>
+
+        </section>
+
+
+        <!-- Task form -->
+
+        <section id="task-form-section" class="form-card" aria-labelledby="form-heading" hidden>
+
+            <h2 id="form-heading">
+                New task
+            </h2>
+
+            <form id="task-form" novalidate>
+
+                <div class="field">
+
+                    <label for="task-title">
+                        Title
+                    </label>
+
+                    <input id="task-title" name="title" maxlength="80" aria-describedby="title-counter" required>
+
+                    <small id="title-counter" class="character-counter">
+                        0 / 80 characters
+                    </small>
+
+                </div>
+
+                <div class="field">
+
+                    <label for="task-description">
+                        Description (optional)
+                    </label>
+
+                    <textarea id="task-description" name="description" rows="3" maxlength="300"
+                        aria-describedby="description-counter"></textarea>
+
+                    <small id="description-counter" class="character-counter">
+                        0 / 300 characters
+                    </small>
+
+                </div>
+
+                <div class="form-grid">
+
+                    <div class="field">
+
+                        <label for="task-priority">
+                            Priority
+                        </label>
+
+                        <select id="task-priority" name="priority" required>
+
+                            <option value="low">
+                                Low
+                            </option>
+
+                            <option value="medium" selected>
+                                Medium
+                            </option>
+
+                            <option value="high">
+                                High
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="field">
+
+                        <label for="task-estimated-minutes">
+                            Estimated minutes
+                        </label>
+
+                        <input id="task-estimated-minutes" name="estimatedMinutes" type="number" min="1" step="1"
+                            required>
+
+                    </div>
+
+                </div>
+
+                <p id="form-error" role="alert" class="form-error"></p>
+
+                <div class="task-actions">
+
+                    <button class="button button-primary" type="submit">
+                        Save task
+                    </button>
+
+                    <button id="cancel-task-button" class="button" type="button">
+                        Cancel
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
     </main>
-    <footer class="container site-footer">Task Tracker · TypeScript project</footer>
+
+    <footer class="container site-footer">
+        Task Tracker · TypeScript project
+    </footer>
+
 </body>
+
 </html>
