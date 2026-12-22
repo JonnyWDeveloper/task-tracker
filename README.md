@@ -83,4 +83,4 @@ Tasks are stored in the browser under the `task-tracker-tasks` local-storage key
 
 **Third-Party Materials:** Third-party resources remain subject to their respective licenses and attribution requirements.
 
-See COPYRIGHT.md for details.
+See [COPYRIGHT.md](COPYRIGHT.md) for details.
