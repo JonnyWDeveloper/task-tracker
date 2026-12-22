@@ -1151,7 +1151,7 @@ function initializeEvents(): void {
 // ========================================
 
 // seedTasks() - not used we use localStorage to persist tasks across page reloads.
-// Its only used for development and testing. 
+// Its only used for development and testing.
 tasks.push(...loadTasks());
 initializeEvents();
 renderApp();
