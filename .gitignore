@@ -1,7 +1,9 @@
 node_modules/
-.vscode/
+.vscode/*
 /src/mainOld.ts
 /src/mainOld2.ts
 /src/mainMain.ts
 /css/styleMax.css
 /granskning/
+/dist/*
+!/dist/main.js

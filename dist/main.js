@@ -168,7 +168,7 @@ deleteDialog.addEventListener("close", () => {
     }
     // If the Delete button still exists in the DOM, restore focus to it.
     // Otherwise shift focus to the Reset button.
-    // If there is an empty state focus goes the New task button.
+    // If there is an empty state focus goes to the New task button.
     const focusTarget = deletion?.buttonToRestoreFocus.isConnected
         ? deletion.buttonToRestoreFocus
         : getTaskCount() > 0
