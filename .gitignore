@@ -1,5 +1,7 @@
 node_modules/
 .vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
 /src/mainOld.ts
 /src/mainOld2.ts
 /src/mainMain.ts

@@ -41,6 +41,8 @@ const seedTaskData = [
     },
 ];
 let editingTaskId = null;
+// localStorage key for saving tasks.
+const STORAGE_KEY = "task-tracker-tasks";
 // Lower numbers sort first so high-priority tasks appear before low-priority tasks.
 const priorityOrder = {
     high: 0,
@@ -179,6 +181,45 @@ deleteDialog.addEventListener("close", () => {
 // ========================================
 // Application logic
 // ========================================
+/* Chromium Storage Service (manages Local Storage outside the renderer):
+1. Your code serializes data to a JSON string and calls localStorage.setItem("task-tracker-tasks", json).
+2. The renderer sends the key/value to the Storage Service, which isolates data by origin.
+3. In Chromium's LevelDB backend, the database key is shaped like:
+   _ + origin + NUL (\x00) + [encoding byte] + your key
+   For example: _http://localhost:5500\x00\x01task-tracker-tasks
+4. The database value is [encoding byte] + your JSON string.
+   LevelDB persists records in binary database files (.ldb / .log), not .json files.
+   When the origin loads, Chromium reads its map into memory so getItem() returns synchronously. */
+// LOCAL STORAGE
+// Store the current task list in localStorage so it is available after a reload.
+function saveTasks() {
+    try {
+        const json = JSON.stringify(tasks);
+        localStorage.setItem(STORAGE_KEY, json);
+    }
+    catch (error) {
+        console.log("Could not save tasks:", error);
+    }
+}
+// LOCAL STORAGE
+// Read the saved task list. U an empty list if storage is missing or invalid.
+function loadTasks() {
+    try {
+        const savedTasks = localStorage.getItem(STORAGE_KEY);
+        if (savedTasks === null) {
+            return [];
+        }
+        const parsedTasks = JSON.parse(savedTasks);
+        if (!Array.isArray(parsedTasks)) {
+            throw new Error("Stored tasks must be an array");
+        }
+        return parsedTasks;
+    }
+    catch (error) {
+        console.log("Could not load tasks: ", error);
+        return [];
+    }
+}
 // SEED DATA
 // Add the seed records with generated IDs and creation dates.
 function seedTasks() {
@@ -239,6 +280,7 @@ function addTask(title, priority, estimatedMinutes, description, status = "todo"
         createdAt: new Date().toISOString(),
     };
     tasks.push(task);
+    saveTasks();
     showFeedback(`Task added: ${task.title}`);
     return task;
 }
@@ -249,7 +291,7 @@ function getTasks() {
 function getTaskById(id) {
     return tasks.find((task) => task.id === id);
 }
-// UPDATE TASK 
+// UPDATE TASK
 // Validate and update an existing task:
 // Return undefined if it cannot be updated.
 function updateTask(id, title, priority, estimatedMinutes, description, status) {
@@ -268,6 +310,7 @@ function updateTask(id, title, priority, estimatedMinutes, description, status) 
     task.priority = priority;
     task.estimatedMinutes = estimatedMinutes;
     task.status = status;
+    saveTasks();
     showFeedback(`Task updated: ${task.title}`);
     return task;
 }
@@ -278,6 +321,7 @@ function updateTaskStatus(id, status) {
         return;
     }
     task.status = status;
+    saveTasks();
     showFeedback(`Task status updated: ${task.title} (${status})`);
 }
 // Time can be added only after a task has started or is completed.
@@ -300,6 +344,7 @@ function addSpentTime(id, minutes) {
         return;
     }
     task.spentMinutes += minutes;
+    saveTasks();
     showFeedback(`Added ${minutes} minutes to: ${task.title}`);
 }
 // Delete a task by its ID.
@@ -313,6 +358,7 @@ function removeTask(id) {
     // Remove the task from the array.
     // Next the node will be removed from the DOM in removeVisibleCard().
     tasks.splice(index, 1);
+    saveTasks();
     showFeedback(`Task removed: ${removedTask.title}`);
     return true;
 }
@@ -345,7 +391,7 @@ function getTasksSortedByPriority(taskList = tasks) {
 function getTaskCount(taskList = tasks) {
     return taskList.length;
 }
-// Used to choose the empty-state message and the focus target when no tasks remain.
+// Used to choose the empty-state message and then focus target when no tasks remain.
 function hasNoTasks() {
     return getTaskCount() === 0;
 }
@@ -801,8 +847,9 @@ function initializeEvents() {
 // ========================================
 // Application
 // ========================================
-// Initialize application
-seedTasks();
+// seedTasks() - not used we use localStorage to persist tasks across page reloads.
+// Its only used for development and testing. 
+tasks.push(...loadTasks());
 initializeEvents();
 renderApp();
 export {};

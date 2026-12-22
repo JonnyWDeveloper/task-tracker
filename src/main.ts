@@ -37,7 +37,7 @@ type ReadonlyTaskList = readonly ReadonlyTask[];
 const tasks: Task[] = [];
 
 // Store the four example tasks without IDs or dates - seedTasks() adds those at startup.
-const seedTaskData: readonly Omit<Task, "id" | "createdAt">[] = [
+/* const seedTaskData: readonly Omit<Task, "id" | "createdAt">[] = [
   {
     title: "Learn TypeScript",
     priority: "high",
@@ -69,11 +69,12 @@ const seedTaskData: readonly Omit<Task, "id" | "createdAt">[] = [
     spentMinutes: 0,
     description: "Add recent projects to portfolio",
   },
-];
-
-
+]; */
 
 let editingTaskId: string | null = null;
+
+// localStorage key for saving tasks.
+const STORAGE_KEY = "task-tracker-tasks";
 
 // Lower numbers sort first so high-priority tasks appear before low-priority tasks.
 const priorityOrder = {
@@ -261,6 +262,51 @@ deleteDialog.addEventListener("close", () => {
 // Application logic
 // ========================================
 
+/* Chromium Storage Service (manages Local Storage outside the renderer):
+1. Your code serializes data to a JSON string and calls localStorage.setItem("task-tracker-tasks", json).
+2. The renderer sends the key/value to the Storage Service, which isolates data by origin.
+3. In Chromium's LevelDB backend, the database key is shaped like:
+   _ + origin + NUL (\x00) + [encoding byte] + your key
+   For example: _http://localhost:5500\x00\x01task-tracker-tasks
+4. The database value is [encoding byte] + your JSON string.
+   LevelDB persists records in binary database files (.ldb / .log), not .json files.
+   When the origin loads, Chromium reads its map into memory so getItem() returns synchronously. */
+
+// LOCAL STORAGE
+// Store the current task list in localStorage so it is available after a reload.
+function saveTasks(): void {
+  try {
+    const json = JSON.stringify(tasks);
+
+    localStorage.setItem(STORAGE_KEY, json);
+  } catch (error) {
+    console.log("Could not save tasks:", error);
+  }
+}
+
+// LOCAL STORAGE
+// Read the saved task list. U an empty list if storage is missing or invalid.
+function loadTasks(): Task[] {
+  try {
+    const savedTasks = localStorage.getItem(STORAGE_KEY);
+
+    if (savedTasks === null) {
+      return [];
+    }
+
+    const parsedTasks: unknown = JSON.parse(savedTasks);
+
+    if (!Array.isArray(parsedTasks)) {
+      throw new Error("Stored tasks must be an array");
+    }
+
+    return parsedTasks;
+  } catch (error) {
+    console.log("Could not load tasks: ", error);
+    return [];
+  }
+}
+
 // SEED DATA
 // Add the seed records with generated IDs and creation dates.
 function seedTasks(): void {
@@ -271,10 +317,10 @@ function seedTasks(): void {
       createdAt: new Date().toISOString(),
     })),
   );
-console.log("Tasks (Mutable):");
-console.table(tasks);
-console.log("ReadonlyTaskList:");
-console.table(getTasks());
+  console.log("Tasks (Mutable):");
+  console.table(tasks);
+  console.log("ReadonlyTaskList:");
+  console.table(getTasks());
 }
 
 // POPULATE STATUS SELECT
@@ -344,7 +390,7 @@ function addTask(
   };
 
   tasks.push(task);
-
+  saveTasks();
   showFeedback(`Task added: ${task.title}`);
 
   return task;
@@ -359,7 +405,7 @@ function getTaskById(id: string): Task | undefined {
   return tasks.find((task) => task.id === id);
 }
 
-// UPDATE TASK 
+// UPDATE TASK
 // Validate and update an existing task:
 // Return undefined if it cannot be updated.
 function updateTask(
@@ -390,7 +436,9 @@ function updateTask(
   task.estimatedMinutes = estimatedMinutes;
   task.status = status;
 
+  saveTasks();
   showFeedback(`Task updated: ${task.title}`);
+
   return task;
 }
 
@@ -404,6 +452,7 @@ function updateTaskStatus(id: string, status: TaskStatus): void {
 
   task.status = status;
 
+  saveTasks();
   showFeedback(`Task status updated: ${task.title} (${status})`);
 }
 
@@ -433,6 +482,7 @@ function addSpentTime(id: string, minutes: number): void {
 
   task.spentMinutes += minutes;
 
+  saveTasks();
   showFeedback(`Added ${minutes} minutes to: ${task.title}`);
 }
 
@@ -451,7 +501,9 @@ function removeTask(id: string): boolean {
   // Next the node will be removed from the DOM in removeVisibleCard().
   tasks.splice(index, 1);
 
+  saveTasks();
   showFeedback(`Task removed: ${removedTask.title}`);
+
   return true;
 }
 
@@ -1098,7 +1150,8 @@ function initializeEvents(): void {
 // Application
 // ========================================
 
-// Initialize application
-seedTasks();
+// seedTasks() - not used we use localStorage to persist tasks across page reloads.
+// Its only used for development and testing. 
+tasks.push(...loadTasks());
 initializeEvents();
 renderApp();
