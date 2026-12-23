@@ -9,12 +9,15 @@
     },
     {
       "label": "Watch TypeScript",
-      "type": "npm",
-      "script": "watch",
+      "type": "shell",
+      "command": "npm run watch",
       "problemMatcher": "$tsc-watch",
       "isBackground": true,
       "runOptions": {
         "runOn": "folderOpen"
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
       },
       "presentation": {
         "reveal": "always",

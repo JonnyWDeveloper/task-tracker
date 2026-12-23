@@ -8,4 +8,4 @@ node_modules/
 /css/styleMax.css
 /granskning/
 /dist/*
-!/dist/main.js
+!/dist/*.js
